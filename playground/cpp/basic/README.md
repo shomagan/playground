@@ -18,6 +18,40 @@ so `--network host` is required (Linux only):
 docker run -d --network host --name listen_server listen_server
 ```
 
+## Run with all options
+
+Run from this folder (`cpp/basic`). Rebuild after every `git pull`: an old image has the old code.
+
+```sh
+sudo docker stop listen_server; sudo docker rm listen_server
+sudo docker build -t listen_server .
+mkdir -p data_log
+sudo docker run -d --network host --name listen_server \
+  --restart unless-stopped \
+  -v /etc/localtime:/etc/localtime:ro \
+  -v $(pwd)/sources/devices_description.json:/app/sources/devices_description.json:ro \
+  -v $(pwd)/data_log:/app/data_log \
+  listen_server -d /app/sources/devices_description.json -l INFO
+```
+
+| Option | Why |
+|---|---|
+| `--network host` | UDP broadcast discovery on port 65500 |
+| `--restart unless-stopped` | starts again after a Pi reboot |
+| `-v /etc/localtime:...` | schedule uses the Pi's local time, not UTC |
+| `-v .../devices_description.json:...` | edit `sources/devices_description.json` on the Pi, no rebuild: re-read every 5 s |
+| `-v .../data_log:...` | CSV logs on the Pi |
+| `-l INFO` | `DEBUG` also shows every HTTP request and answer |
+
+Check that it works:
+
+```sh
+sudo docker exec listen_server date                                  # Pi's local time, not UTC
+sudo docker exec listen_server cat /app/sources/devices_description.json | head   # your file
+sudo docker logs -f listen_server                                    # "write <ip> test_pwm_value: ... -> ..." at each schedule point
+tail -f data_log/sofi_plc_14_test_pwm_value.csv
+```
+
 ## View logs
 
 ```sh
