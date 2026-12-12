@@ -2,10 +2,18 @@
 
 #include <fstream>
 #include <nlohmann/json.hpp>
+#include <set>
 
 #include "logger.hpp"
 
 using json = nlohmann::json;
+
+static void warn_once(const Device &device, const std::string &var_name, const std::string &text) {
+   static std::set<std::string> reported;
+   std::string key = device.device_name + "_" + std::to_string(device.mdb_address) + "_" + var_name + ": " + text;
+   if (reported.insert(key).second)
+      Logger::warning(key);
+}
 
 bool load_description(const std::string &file_path, Description &desc) {
    std::ifstream file(file_path);
@@ -25,7 +33,10 @@ bool load_description(const std::string &file_path, Description &desc) {
             Space space;
             space.var_name = s.value("var_name", "");
             space.function = s.value("function", "");
-            space.value = s.value("value", 0.0);
+            if (auto it = s.find("value"); it != s.end())
+               space.value = *it;
+            if (space.function == "write" && space.value.is_null())
+               warn_once(device, space.var_name, "\"write\" without \"value\", skipped");
             space.interval_sec = s.value("interval_sec", 0.0);
             device.spaces.push_back(space);
          }
@@ -51,7 +62,7 @@ bool descriptions_equal(const Description &a, const Description &b) {
       for (size_t j = 0; j < da.spaces.size(); j++) {
          const auto &sa = da.spaces[j];
          const auto &sb = db.spaces[j];
-         if (sa.var_name != sb.var_name || sa.function != sb.function || sa.value != sb.value ||
+         if (sa.var_name != sb.var_name || sa.function != sb.function || sa.value.dump() != sb.value.dump() ||
              sa.interval_sec != sb.interval_sec)
             return false;
       }

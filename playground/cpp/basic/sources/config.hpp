@@ -1,12 +1,13 @@
 #pragma once
 
+#include <nlohmann/json.hpp>
 #include <string>
 #include <vector>
 
 struct Space {
    std::string var_name;
    std::string function;
-   double value = 0.0;
+   nlohmann::json value;
    double interval_sec = 0.0;
 };
 

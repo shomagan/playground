@@ -17,10 +17,40 @@ using json = nlohmann::json;
 static const std::string LOG_DIR = "data_log";
 static const std::string HTTP_PATH = "/get_json.cgi";
 static const int HTTP_PORT = 80;
-static const double VALUE_EPSILON = 1e-9;
+static const double FLOAT_REL_TOL = 1e-7;
+static const double FLOAT_ABS_TOL = 1e-6;
 
-static bool nearly_equal(double a, double b) {
-   return std::abs(a - b) < VALUE_EPSILON;
+static std::optional<json> to_number(const json &v) {
+   if (v.is_string()) {
+      const bool allow_exceptions = false;
+      json parsed = json::parse(v.get<std::string>(), nullptr, allow_exceptions);
+      return parsed.is_number() ? std::optional<json>(parsed) : std::nullopt;
+   }
+   if (v.is_number())
+      return v;
+   return std::nullopt;
+}
+
+static bool is_negative_int(const json &v) {
+   return v.is_number_integer() && !v.is_number_unsigned() && v.get<int64_t>() < 0;
+}
+
+static bool same_integer(const json &a, const json &b) {
+   if (is_negative_int(a) || is_negative_int(b))
+      return is_negative_int(a) && is_negative_int(b) && a.get<int64_t>() == b.get<int64_t>();
+   return a.get<uint64_t>() == b.get<uint64_t>();
+}
+
+static bool same_value(const json &device_value, const json &file_value) {
+   auto a = to_number(device_value);
+   auto b = to_number(file_value);
+   if (!a || !b)
+      return device_value == file_value;
+   if (a->is_number_integer() && b->is_number_integer())
+      return same_integer(*a, *b);
+   double x = a->get<double>();
+   double y = b->get<double>();
+   return std::abs(x - y) <= std::max(FLOAT_REL_TOL * std::max(std::abs(x), std::abs(y)), FLOAT_ABS_TOL);
 }
 
 static std::optional<std::string> read_last_line(const std::string &file_name) {
@@ -58,6 +88,8 @@ static std::optional<json> send_request(const std::string &address, const std::s
 }
 
 static void handle_write(const std::string &address, const Space &space) {
+   if (space.value.is_null())
+      return;
    std::string read_req = R"({"request":"regs","reg_num":1,"get_type":"only_value","name":")" + space.var_name + R"("})";
    auto result = send_request(address, read_req);
    Logger::debug("read result - ", result ? result->dump() : "null");
@@ -65,9 +97,9 @@ static void handle_write(const std::string &address, const Space &space) {
    if (!result || !result->contains("value"))
       return;
 
-   if (!nearly_equal((*result)["value"].get<double>(), space.value)) {
+   if (!same_value((*result)["value"], space.value)) {
       std::ostringstream wr;
-      wr << R"({"request":"regs_set","reg_num":1,"name":")" << space.var_name << R"(","value":)" << space.value << "}";
+      wr << R"({"request":"regs_set","reg_num":1,"name":")" << space.var_name << R"(","value":)" << space.value.dump() << "}";
       auto wr_result = send_request(address, wr.str());
       Logger::debug("write result - ", wr_result ? wr_result->dump() : "null");
    }
