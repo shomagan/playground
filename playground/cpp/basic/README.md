@@ -100,3 +100,43 @@ docker run -d --network host --name listen_server \
 ```
 
 The app polls this file every 5 seconds and picks up changes without a restart.
+
+## Local time
+
+The schedule uses the container's local time, which is UTC by default. Mount the host's zone and check:
+
+```sh
+docker run -d --network host --name listen_server \
+  -v /etc/localtime:/etc/localtime:ro \
+  listen_server
+docker exec listen_server date
+```
+
+## Time schedule for writes
+
+The value from the most recent point is in force. Days: `mon tue wed thu fri sat sun`, `*` = every day (default).
+
+```jsonc
+{
+  "var_name": "morse_unit_time_ms",
+  "function": "write",
+  "schedule": [
+    {"at": "07:00", "days": "mon-fri", "value": 100},  // Mon 07:00 -> 100, Mon 06:59 -> 200 (from Sun 22:00)
+    {"at": "09:00", "days": "sat,sun", "value": 110},  // Sat 10:00 -> 110, Sat 08:00 -> 200 (from Fri 22:00)
+    {"at": "22:00",                    "value": 200},  // every day
+    {"at": "22:00", "days": "sat",     "value": 50}    // Sat 22:30 -> 50: same time, later in the list wins
+  ]
+}
+```
+
+```jsonc
+"days": "mon,wed-fri"   // OK
+"days": "Sat, Sun"      // OK, case and spaces are ignored
+"days": "fri-sun,mon"   // OK; "fri-mon" is an error, ranges don't wrap
+"days": "monday"        // error, also "" and ["sat"]
+"at":   "07:05"         // OK; "7:05", "7:5", "24:00" are errors
+```
+
+A bad file is rejected with the device and variable in the log, e.g.
+`morse_4_morse_unit_time_ms: schedule: bad "at": "7:5", expected "HH:MM" like "07:05"`.
+On reload the last good file is kept; at startup the app exits.

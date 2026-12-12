@@ -24,6 +24,7 @@ set(COMMON_SOURCES
    ${CMAKE_SOURCE_DIR}/http_client.cpp
    ${CMAKE_SOURCE_DIR}/device_updater.cpp
    ${CMAKE_SOURCE_DIR}/udp_listener.cpp
+   ${CMAKE_SOURCE_DIR}/schedule.cpp
 )
 
 file(GLOB COMMON_HEADERS ${CMAKE_SOURCE_DIR}/*.hpp ${CMAKE_SOURCE_DIR}/*.h)

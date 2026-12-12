@@ -5,12 +5,17 @@
 #include <set>
 
 #include "logger.hpp"
+#include "schedule.hpp"
 
 using json = nlohmann::json;
 
+static std::string space_id(const Device &device, const std::string &var_name) {
+   return device.device_name + "_" + std::to_string(device.mdb_address) + "_" + var_name;
+}
+
 static void warn_once(const Device &device, const std::string &var_name, const std::string &text) {
    static std::set<std::string> reported;
-   std::string key = device.device_name + "_" + std::to_string(device.mdb_address) + "_" + var_name + ": " + text;
+   std::string key = space_id(device, var_name) + ": " + text;
    if (reported.insert(key).second)
       Logger::warning(key);
 }
@@ -35,7 +40,9 @@ bool load_description(const std::string &file_path, Description &desc) {
             space.function = s.value("function", "");
             if (auto it = s.find("value"); it != s.end())
                space.value = *it;
-            if (space.function == "write" && space.value.is_null())
+            if (auto it = s.find("schedule"); it != s.end())
+               space.schedule = parse_schedule(*it, space_id(device, space.var_name));
+            if (space.function == "write" && space.value.is_null() && space.schedule.empty())
                warn_once(device, space.var_name, "\"write\" without \"value\", skipped");
             space.interval_sec = s.value("interval_sec", 0.0);
             device.spaces.push_back(space);
@@ -63,7 +70,7 @@ bool descriptions_equal(const Description &a, const Description &b) {
          const auto &sa = da.spaces[j];
          const auto &sb = db.spaces[j];
          if (sa.var_name != sb.var_name || sa.function != sb.function || sa.value.dump() != sb.value.dump() ||
-             sa.interval_sec != sb.interval_sec)
+             sa.schedule != sb.schedule || sa.interval_sec != sb.interval_sec)
             return false;
       }
    }

@@ -11,6 +11,7 @@
 
 #include "http_client.hpp"
 #include "logger.hpp"
+#include "schedule.hpp"
 
 using json = nlohmann::json;
 
@@ -88,7 +89,8 @@ static std::optional<json> send_request(const std::string &address, const std::s
 }
 
 static void handle_write(const std::string &address, const Space &space) {
-   if (space.value.is_null())
+   json wanted = scheduled_value(space);
+   if (wanted.is_null())
       return;
    std::string read_req = R"({"request":"regs","reg_num":1,"get_type":"only_value","name":")" + space.var_name + R"("})";
    auto result = send_request(address, read_req);
@@ -97,9 +99,10 @@ static void handle_write(const std::string &address, const Space &space) {
    if (!result || !result->contains("value"))
       return;
 
-   if (!same_value((*result)["value"], space.value)) {
+   if (!same_value((*result)["value"], wanted)) {
+      Logger::info("write ", address, " ", space.var_name, ": ", (*result)["value"].dump(), " -> ", wanted.dump());
       std::ostringstream wr;
-      wr << R"({"request":"regs_set","reg_num":1,"name":")" << space.var_name << R"(","value":)" << space.value.dump() << "}";
+      wr << R"({"request":"regs_set","reg_num":1,"name":")" << space.var_name << R"(","value":)" << wanted.dump() << "}";
       auto wr_result = send_request(address, wr.str());
       Logger::debug("write result - ", wr_result ? wr_result->dump() : "null");
    }
