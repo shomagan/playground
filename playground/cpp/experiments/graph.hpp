@@ -33,6 +33,37 @@ public:
    Graph() {};
    ~Graph() = default;
     const int MOD = 1e9 + 7;
+    /*BFS*/
+    bool isBipartite(vector<vector<int>> &graph) {
+       /* there are no connected nodes in a set
+        if there are disconnected groups we care about each separatly
+        because alway can exchange left and right sides  */
+       vector<int> color(graph.size(), 0);
+       queue<int> q;
+       for (int i = 0; i < graph.size(); i++) {
+          if (color[i]) {
+             continue;
+          }
+          color[i] = 1;
+          q.push(i);
+          while (!q.empty()) {
+             int last = q.front();
+             q.pop();
+             for (auto n : graph[last]) {
+                if (!color[n]) {
+                   q.push(n);
+                   color[n] = color[last] * (-1);
+                } else {
+                   if (color[n] == color[last]) {
+                      return false;
+                   }
+                }
+             }
+          }
+       }
+       return true;
+    }
+
     int find_shorter(vector<pair <ll, ll>>& shortest_time){
         ll min = LLONG_MAX;
         int result = -1;

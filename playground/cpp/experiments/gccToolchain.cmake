@@ -5,8 +5,7 @@ set(CMAKE_SYSTEM_VERSION 1)
 
 set(COMMON_FLAGS "-ffunction-sections -fdata-sections -g -O0 -fno-common -fmessage-length=0 ")
 
-
-set(COMPILER_DIRECT C:/MinGW/bin/)
+set(COMPILER_DIRECT C:/ProgramData/mingw64/mingw64/bin)
 set(CMAKE_C_COMPILER ${COMPILER_DIRECT}/gcc.exe)
 set(CMAKE_CXX_COMPILER ${COMPILER_DIRECT}/g++.exe)
 set(CMAKE_ASM_COMPILER ${COMPILER_DIRECT}/g++.exe)
