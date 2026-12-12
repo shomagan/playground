@@ -29,38 +29,8 @@
     "mdb_address": 14,
     "device_name": "sofi_plc",
     "spaces": [
-      {"var_name": "test_pwm_value", "function": "read", "interval_sec": 60, "value": 0},
-      {"var_name": "reset_num", "function": "read", "interval_sec": 300, "value": 0},
-      {"var_name": "test_pwm_value", "function": "write", "schedule": [
-        {"at": "16:28", "value": 10},
-        {"at": "16:29", "value": 0},
-        {"at": "16:30", "value": 10},
-        {"at": "16:31", "value": 0},
-        {"at": "16:32", "value": 10},
-        {"at": "16:33", "value": 0},
-        {"at": "16:34", "value": 10},
-        {"at": "16:35", "value": 0},
-        {"at": "16:36", "value": 10},
-        {"at": "16:37", "value": 0},
-        {"at": "16:38", "value": 10},
-        {"at": "16:39", "value": 0},
-        {"at": "16:40", "value": 10},
-        {"at": "16:41", "value": 0},
-        {"at": "16:42", "value": 10},
-        {"at": "16:43", "value": 0},
-        {"at": "16:44", "value": 10},
-        {"at": "16:45", "value": 0},
-        {"at": "16:46", "value": 10},
-        {"at": "16:47", "value": 0},
-        {"at": "16:48", "value": 10},
-        {"at": "16:49", "value": 0},
-        {"at": "16:50", "value": 10},
-        {"at": "16:51", "value": 0},
-        {"at": "16:52", "value": 10},
-        {"at": "16:53", "value": 0},
-        {"at": "16:54", "value": 10},
-        {"at": "16:55", "value": 0}
-      ]}
+      {"var_name": "test_pwm_value", "function": "read", "interval_sec": 300, "value": 0},
+      {"var_name": "reset_num", "function": "read", "interval_sec": 300, "value": 0}
     ]
   }
   ]

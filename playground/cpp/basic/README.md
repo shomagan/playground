@@ -31,7 +31,7 @@ sudo docker run -d --network host --name listen_server \
   -v /etc/localtime:/etc/localtime:ro \
   -v $(pwd)/sources/devices_description.json:/app/sources/devices_description.json:ro \
   -v $(pwd)/data_log:/app/data_log \
-  listen_server -d /app/sources/devices_description.json -l INFO
+  listen_server -l INFO
 ```
 
 | Option | Why |
@@ -111,16 +111,14 @@ docker cp listen_server:/app/data_log ./data_log
 
 The binary accepts:
 
-- `-d <path>` — device description JSON (defaults to `devices_description.json`
-  in the working directory; the image's `CMD` points this at
-  `/app/sources/devices_description.json`)
+- `-d <path>` — device description JSON; the image's `ENTRYPOINT` already sets
+  `/app/sources/devices_description.json`, a later `-d` overrides it
 - `-l <level>` — log level: `DEBUG`, `INFO` (default), `WARNING`, `ERROR`
 
-To override, pass them after the image name:
+Pass them after the image name:
 
 ```sh
-docker run -d --network host --name listen_server \
-  listen_server -d /app/sources/devices_description.json -l DEBUG
+docker run -d --network host --name listen_server listen_server -l DEBUG
 ```
 
 ## Use your own device description

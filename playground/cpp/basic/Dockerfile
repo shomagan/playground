@@ -10,7 +10,5 @@ COPY sources /app/sources
 
 RUN cmake -S /app/sources -B /app/build && cmake --build /app/build
 
-# UDP broadcast discovery on port 65500 requires host networking (Linux only):
-#   docker run --network host listen_server:test
+# Run command with all options: README.md, "Run with all options"
 ENTRYPOINT ["/app/build/listen_server", "-d", "/app/sources/devices_description.json"]
-CMD ["-l", "INFO"]
