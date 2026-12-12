@@ -1,1 +1,10 @@
 *.exe
+.claude/
+.vscode/
+*.log
+*.txt
+build/
+*.pdf
+cache/
+__pycache__/
+
